@@ -102,15 +102,6 @@ uint32_t hash32(uint32_t h) {
 }
 
 void SetLRUIndex(uint32_t set, uint32_t way, uint32_t index) {
-    // need to create a gap at index
-    // there is a gap at lru[set][way]
-    // three cases:
-    // 1. gap is too high. move everything between the old gap and the new gap
-    // up.
-    // 2. gap is too low. move everything between the old gap and the new gap
-    // down.
-    // 3. gap is correct
-
     assert(index < 16);
     auto old_gap = lru[set][way];
     auto new_gap = index;
@@ -133,19 +124,6 @@ void SetLRUIndex(uint32_t set, uint32_t way, uint32_t index) {
     assert(s == std::numeric_limits<uint16_t>::max());
 }
 
-// bypassing: predict if block should be saved in cache (return 16)
-// writeback: writeback must always be performed (type == WRITEBACK)
-//
-//
-
-// if something is always missed, do not cache it
-// if something is accessed every x, insert it so that it lasts exactly x
-// if something is prefetched, the hit rate might be lower or higher
-// if something is writeback, it might have long reuse latency
-//
-//
-// no delta from prefetch seperation
-
 // initialize replacement state
 void InitReplacementState() {
     cout << "Initialize LRU replacement state" << endl;
@@ -166,7 +144,6 @@ uint32_t GetVictimInSet(uint32_t cpu, uint32_t set, const BLOCK* current_set,
         type == PREFETCH
             ? prefetch_miss_predictors[PC % PREFETCH_MISS_PREDICTORS_SIZE]
             : miss_predictors[PC % MISS_PREDICTORS_SIZE];
-    // auto& miss_predictor = miss_predictors[PC % MISS_PREDICTORS_SIZE];
 
     if (type != WRITEBACK && miss_predictor.predict()) return 16;
 
@@ -185,7 +162,6 @@ void UpdateReplacementState(uint32_t cpu, uint32_t set, uint32_t way,
     assert(way >= 0 && way < 16 && "invalid way");
 
     // Update miss predictor.
-    // auto& miss_predictor = miss_predictors[PC % MISS_PREDICTORS_SIZE];
     auto& miss_predictor =
         type == PREFETCH
             ? prefetch_miss_predictors[PC % PREFETCH_MISS_PREDICTORS_SIZE]
